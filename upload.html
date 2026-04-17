@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload Resume - ResumeIQ</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f7fa; }
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .logo { font-size: 22px; font-weight: bold; }
+        .container { max-width: 900px; margin: 60px auto; padding: 0 20px; }
+        h2 { text-align: center; font-size: 32px; margin-bottom: 40px; }
+        .upload-area { display: flex; gap: 30px; }
+        .upload-box { flex: 1; border: 2px dashed #ccc; border-radius: 12px; padding: 40px 20px; text-align: center; background: white; }
+        .upload-box p { color: #888; margin-bottom: 15px; }
+        .job-desc { flex: 1; }
+        .job-desc textarea { width: 100%; height: 200px; padding: 15px; border: 1px solid #ddd; border-radius: 12px; font-size: 14px; resize: none; }
+        .job-desc p { color: #888; font-size: 13px; margin-top: 8px; }
+        .btn-analyse { width: 100%; padding: 16px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 30px; }
+        .btn-analyse:hover { background: #1d4ed8; }
+        #status { text-align: center; margin-top: 20px; font-size: 16px; color: #666; }
+        label { font-weight: bold; font-size: 15px; display: block; margin-bottom: 10px; }
+        #fileName { margin-top: 10px; color: #2563eb; font-size: 14px; font-weight: bold; }
+        input[type="file"] { width: 100%; padding: 10px; margin-top: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; background: white; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">📄 ResumeIQ</div>
+    </nav>
+
+    <div class="container">
+        <h2>Upload Your Resume</h2>
+        <div class="upload-area">
+            <div style="flex:1">
+                <label>Upload CV</label>
+                <div class="upload-box">
+                    <p>⬆️ Drag and drop your CV here or select below</p>
+                    <input type="file" id="cvFile" accept=".pdf,.docx">
+                    <div id="fileName"></div>
+                    <p style="margin-top:10px; font-size:12px;">Supported formats: PDF, DOCX</p>
+                </div>
+            </div>
+            <div class="job-desc">
+                <label>Paste a Job Description (Optional)</label>
+                <textarea id="jobDesc" placeholder="Paste the job description here..."></textarea>
+                <p>If left empty we will search jobs automatically from your CV</p>
+            </div>
+        </div>
+        <button class="btn-analyse" onclick="analyseResume()">Analyse My Resume</button>
+        <div id="status"></div>
+    </div>
+
+    <script>
+        // Show file name when selected
+        document.getElementById('cvFile').addEventListener('change', function() {
+            const fileName = this.files[0] ? this.files[0].name : '';
+            document.getElementById('fileName').textContent = fileName ? '✅ Selected: ' + fileName : '';
+        });
+
+        async function analyseResume() {
+            const fileInput = document.getElementById('cvFile');
+            const file = fileInput.files[0];
+            const status = document.getElementById('status');
+
+            if (!file) {
+                status.style.color = 'red';
+                status.textContent = 'Please select a CV file first!';
+                return;
+            }
+
+            status.style.color = '#666';
+            status.textContent = '⏳ Analysing your resume... please wait';
+
+            const student_id = localStorage.getItem('student_id') || 1;
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('student_id', student_id);
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    localStorage.setItem('results', JSON.stringify(data));
+                    window.location.href = '/results.html';
+                } else {
+                    status.style.color = 'red';
+                    status.textContent = 'Something went wrong. Try again.';
+                }
+            } catch (error) {
+                status.style.color = 'red';
+                status.textContent = 'Error connecting to server. Make sure Flask is running!';
+            }
+        }
+    </script>
+</body>
+</html>

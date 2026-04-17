@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - ResumeIQ</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f7fa; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .form-box { background: white; padding: 50px 40px; border-radius: 12px; width: 450px; box-shadow: 0 2px 15px rgba(0,0,0,0.1); }
+        h2 { text-align: center; margin-bottom: 30px; font-size: 28px; }
+        label { font-weight: bold; font-size: 14px; display: block; margin-bottom: 6px; }
+        input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; margin-bottom: 20px; }
+        .btn { width: 100%; padding: 14px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; }
+        .btn:hover { background: #1d4ed8; }
+        .link { text-align: center; margin-top: 15px; font-size: 14px; color: #666; }
+        .link a { color: #2563eb; text-decoration: none; }
+        #message { text-align: center; margin-top: 15px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="form-box">
+        <h2>Welcome Back</h2>
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="you@example.com">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••">
+        <button class="btn" onclick="login()">Login</button>
+        <div class="link">Don't have an account? <a href="register.html">Sign up here</a></div>
+        <div id="message"></div>
+    </div>
+
+    <script>
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const msg = document.getElementById('message');
+
+            const response = await fetch('http://127.0.0.1:5000/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await response.json();
+            if (response.ok) {
+                localStorage.setItem('student_id', data.student_id);
+                localStorage.setItem('student_name', data.name);
+                msg.style.color = 'green';
+                msg.textContent = 'Login successful! Redirecting...';
+                setTimeout(() => window.location.href = 'upload.html', 1500);
+            } else {
+                msg.style.color = 'red';
+                msg.textContent = data.error;
+            }
+        }
+    </script>
+</body>
+</html>

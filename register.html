@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - ResumeIQ</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f7fa; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .form-box { background: white; padding: 50px 40px; border-radius: 12px; width: 450px; box-shadow: 0 2px 15px rgba(0,0,0,0.1); }
+        h2 { text-align: center; margin-bottom: 30px; font-size: 28px; }
+        label { font-weight: bold; font-size: 14px; display: block; margin-bottom: 6px; }
+        input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; margin-bottom: 20px; }
+        .btn { width: 100%; padding: 14px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; }
+        .btn:hover { background: #1d4ed8; }
+        .link { text-align: center; margin-top: 15px; font-size: 14px; color: #666; }
+        .link a { color: #2563eb; text-decoration: none; }
+        #message { text-align: center; margin-top: 15px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="form-box">
+        <h2>Create Your Account</h2>
+        <label>Full Name</label>
+        <input type="text" id="name" placeholder="John Doe">
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="you@example.com">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••">
+        <label>Confirm Password</label>
+        <input type="password" id="confirm" placeholder="••••••••">
+        <button class="btn" onclick="register()">Register</button>
+        <div class="link">Already have an account? <a href="login.html">Login here</a></div>
+        <div id="message"></div>
+    </div>
+
+    <script>
+        async function register() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirm').value;
+            const msg = document.getElementById('message');
+
+            if (password !== confirm) {
+                msg.style.color = 'red';
+                msg.textContent = 'Passwords do not match!';
+                return;
+            }
+
+            const response = await fetch('http://127.0.0.1:5000/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, password })
+            });
+
+            const data = await response.json();
+            if (response.ok) {
+                msg.style.color = 'green';
+                msg.textContent = 'Registration successful! Redirecting...';
+                setTimeout(() => window.location.href = 'login.html', 1500);
+            } else {
+                msg.style.color = 'red';
+                msg.textContent = data.error;
+            }
+        }
+    </script>
+</body>
+</html>
